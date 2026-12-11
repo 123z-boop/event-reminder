@@ -1,0 +1,14 @@
+node_modules/
+.cache/
+tools-cache/
+runtime/
+deliverables/
+coverage/
+*.log
+.env
+.env.*
+*.p12
+*.p8
+*.mobileprovision
+*session*.json
+*会话*.json

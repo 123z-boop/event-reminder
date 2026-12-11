@@ -1,0 +1,29 @@
+name: Verification tool checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --cache tools-cache/npm --no-audit --no-fund
+      - run: npm run check
+      - name: Package the Windows verification tool
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: ./scripts/windows/Package.ps1
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: event-reminder-verification-windows
+          path: |
+            deliverables/*.zip
+            deliverables/*.sha256
+          if-no-files-found: error

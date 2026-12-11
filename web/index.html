@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>智慧思政 · 可行性验证</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body><main>
+<header><span class="eyebrow">EVENT REMINDER / 阶段 01</span><h1>先确认，活动能稳定同步。</h1><p>在这台校园网电脑验证本人微信会话，再开始手机 App 开发。</p></header>
+<div id="feedback" role="status" aria-live="polite">正在连接本机服务…</div>
+<section class="metrics" aria-label="同步概况"><article><span>登录状态</span><strong id="auth">未导入</strong></article><article><span>已缓存活动</span><strong id="count">0</strong></article><article><span>最近成功同步</span><strong id="last-sync">尚未同步</strong></article></section>
+<div class="columns">
+<section class="card"><h2>01 / 导入本人会话</h2><p>从已登录的智慧思政网页取得会话 JSON。操作步骤见 <code>docs/会话导入与验证.md</code>。</p><label for="session">会话 JSON（含 token 与 studentId）</label><textarea id="session" rows="5" autocomplete="off" spellcheck="false" placeholder="请在本机粘贴，不要发送到聊天或 GitHub"></textarea><label class="check"><input type="checkbox" id="own-account">我确认这是本人账号的会话</label><div class="actions"><button id="import-session">导入并查询</button><button id="check" class="secondary">立即检查</button><button id="clear-session" class="text-button">移除会话</button></div><p class="small">会话经 Windows 当前用户加密保存。页面不会回显已保存的 token。</p></section>
+<section class="card"><h2>02 / 测试手机通知</h2><p>在 iPhone 安装 Bark 并允许通知，在下方填入本人的设备 Key。</p><label for="bark-key">Bark 设备 Key（不是完整网址）</label><input type="password" id="bark-key" autocomplete="off" spellcheck="false"><div class="actions"><button id="save-bark">保存 Key</button><button id="test-bark" class="secondary">发送测试通知</button></div><p id="bark-state" class="small">尚未配置</p><p class="small">验证校外接收时，把 iPhone 切换到移动网络后点击发送。Bark 接受请求后，还需亲自确认手机收到。</p></section>
+<section class="card"><h2>03 / 观察连续运行</h2><p>每 5 分钟检查一次。保持电脑开机、联网、不休眠，并让启动窗口持续运行。</p><strong id="observation" class="observation">尚未开始 24 小时观察</strong><div class="actions"><button id="start-observation">开始 24 小时观察</button><button id="stop-observation" class="secondary">停止观察</button></div><p class="small">重启会保留记录，停机缺口也会如实计入。仅等待满 24 小时不会自动判定通过。</p></section>
+<section class="card"><h2>04 / 检查与交接</h2><ul id="gate"></ul><p>手机到电脑的网络测试：在项目目录运行 <code>npm run phone-check</code>，按窗口提示操作。</p><button id="export-report" class="secondary">生成无凭据报告</button><p id="report-path" class="small">报告写入本项目的 runtime/reports 文件夹。</p></section>
+</div>
+<section class="card"><h2>活动核对</h2><p>请在微信原网页逐项核对名称、报名时间和活动状态；工具不会提交报名。</p><div class="table-wrap"><table><thead><tr><th>活动</th><th>类别</th><th>报名开始 · 北京时间</th><th>报名截止 · 北京时间</th></tr></thead><tbody id="activities"></tbody></table></div><p id="empty" class="small">尚无活动。成功导入本人会话后显示真实查询结果。</p></section>
+<section class="card"><h2>最近检查</h2><ol id="attempts" class="attempts"></ol></section>
+<footer>当前交付为可行性验证工具。完整提醒服务与 iOS IPA 在登录和手机验证通过后开发。</footer>
+</main></body></html>
