@@ -1,6 +1,6 @@
 {
   "name": "zhxg-event-reminder",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "智慧思政活动提醒：本人会话与校园网可行性验证工具",

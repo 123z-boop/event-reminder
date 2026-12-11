@@ -42,6 +42,12 @@ function action(id, handler, success) {
     finally { busy = false; document.querySelectorAll('button').forEach(button => { button.disabled = false; }); try { await refresh(); } catch { feedback('本机服务暂时不可达，请检查启动窗口。', true); } }
   });
 }
+action('import-wechat', async () => {
+  if (!$('own-account').checked) throw new Error('请先确认电脑微信中登录的是本人账号。');
+  const result = await api('session/wechat', 'POST', { confirmOwnAccount: true });
+  $('own-account').checked = false;
+  if (result.attempt?.outcome !== 'success') throw new Error('已导入会话，但学校查询尚未通过：' + (outcomes[result.attempt?.outcome] || '请检查校园网或重新登录智慧思政'));
+}, '已从电脑微信导入并通过活动查询，无需控制台。');
 action('import-session', async () => {
   let session; try { session = JSON.parse($('session').value); } catch { throw new Error('会话 JSON 格式错误，请重新复制。'); }
   const confirmed = $('own-account').checked; $('session').value = ''; $('own-account').checked = false;

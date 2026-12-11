@@ -151,7 +151,8 @@ test('无会话时不能开始观察；删除会话停止观察且不删除历�
 test('本机 API 拒绝无口令、跨站和错误 Host；报告与静态页可正常读取', async () => {
   const directory = await temporaryDirectory(); const store = new Store(':memory:');
   const engine = new VerificationEngine(store, new MemoryVault(), { school: successfulSchool() });
-  const admin = await createAdminServer(engine, directory, 0);
+  let wechatReads = 0;
+  const admin = await createAdminServer(engine, directory, 0, async () => { wechatReads++; return session; });
   try {
     assert.equal((await fetch(admin.origin + '/api/status')).status, 401);
     const headers = { Authorization: `Bearer ${admin.accessToken}` };
@@ -163,6 +164,11 @@ test('本机 API 拒绝无口令、跨站和错误 Host；报告与静态页可�
       request.on('error', reject);
     });
     assert.equal(wrongHostStatus, 403);
+    const wechatDenied = await fetch(admin.origin + '/api/session/wechat', { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{}' });
+    assert.equal(wechatDenied.status, 400); assert.equal(wechatReads, 0);
+    const wechatImported = await fetch(admin.origin + '/api/session/wechat', { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{"confirmOwnAccount":true}' });
+    assert.equal(wechatImported.status, 200); assert.equal(wechatReads, 1);
+    assert.equal((await wechatImported.text()).includes(session.token), false);
     const imported = await fetch(admin.origin + '/api/session', { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ session, confirmOwnAccount: true }) });
     assert.equal(imported.status, 200);
     const state = await (await fetch(admin.origin + '/api/status', { headers })).text();

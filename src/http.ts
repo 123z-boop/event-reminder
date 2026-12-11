@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SafeError, safeMessage } from './model.ts';
 import type { VerificationEngine } from './engine.ts';
+import { readWindowsWechatSession } from './wechat-storage.ts';
 
 const webRoot = fileURLToPath(new URL('../web/', import.meta.url));
 const securityHeaders = {
@@ -29,7 +30,7 @@ async function jsonBody(request: IncomingMessage): Promise<Record<string, unknow
   } catch { throw new SafeError('INVALID_INPUT', 'JSON 格式错误，请重新粘贴本人会话。'); }
 }
 
-export async function createAdminServer(engine: VerificationEngine, runtime: string, port = 48765) {
+export async function createAdminServer(engine: VerificationEngine, runtime: string, port = 48765, wechatReader = readWindowsWechatSession) {
   const accessToken = randomBytes(32).toString('hex');
   let origin = '';
   function respond(response: ServerResponse, code: number, value: unknown): void {
@@ -63,6 +64,11 @@ export async function createAdminServer(engine: VerificationEngine, runtime: str
       if (request.method !== 'POST') return respond(response, 405, { error: '不支持的请求方式。' });
       const body = await jsonBody(request);
       switch (path) {
+        case '/api/session/wechat': {
+          if (body.confirmOwnAccount !== true) throw new SafeError('INVALID_INPUT', '请先确认电脑微信中登录的是本人账号。');
+          const session = await wechatReader();
+          return respond(response, 200, { attempt: await engine.importSession(session) });
+        }
         case '/api/session':
           if (body.confirmOwnAccount !== true) throw new SafeError('INVALID_INPUT', '请确认导入的是本人账户的会话。');
           return respond(response, 200, { attempt: await engine.importSession(body.session) });
