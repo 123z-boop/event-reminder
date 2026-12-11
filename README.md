@@ -64,4 +64,6 @@ npm run package:windows
 
 GitHub Actions 检查 Windows 和 Linux，Windows 额外验证 DPAPI 并生成运行包。当前工作流生成的是 **Windows 验证工具 ZIP**，不是 IPA。
 
+运行包和 CI 固定使用 Node.js 24.18.0。对应完整许可来自 [Node.js 官方 LICENSE](https://github.com/nodejs/node/blob/v24.18.0/LICENSE)，随包放在 `runtime-node/LICENSE`，仓库副本位于 `docs/nodejs-LICENSE.txt`。打包时需要使用相同版本；源码运行仍支持上述 24.x 范围。
+
 完整 App 的交付关口、功能与验收见 [阶段与验收](docs/阶段与验收.md)。
